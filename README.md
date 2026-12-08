@@ -1,12 +1,12 @@
 # Hierarchical Context
 
-![Hierarchical Context — Eight characters. Three stages of context.](docs/banner.svg)
+![A tree showing 8 characters grouped into 4 pairs, 2 groups, then 1 context](docs/cover.png)
 
 A WaveNet-inspired character model that progressively combines adjacent context representations. Custom PyTorch-style layers make the tensor shapes and normalization behavior explicit.
 
-**[Explore the visual demo](docs/index.html)** · **[Read the notebook](WaveNet.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
+**[Get the browser explorer](docs/index.html)** · **[Read the notebook](WaveNet.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
 
-The browser explorer runs locally: download this repository, then open `docs/index.html`. GitHub displays HTML source rather than executing it. The explorer is an educational companion; its toy examples are labelled separately from notebook results.
+To run the browser explorer, download this repository and open `docs/index.html`. It uses small examples you can change and replay.
 
 ## What is implemented
 
@@ -30,11 +30,12 @@ Saved notebook output reports training cross-entropy 1.7667 and validation cross
 
 This is a hierarchical character model inspired by WaveNet, not the original audio WaveNet. Training uses 200,001 updates. A larger context does not by itself establish better performance without matched experiments.
 
+<details>
+<summary>Follow two neighbors into the next stage</summary>
 
+Move from 8 positions to 4, then 2, then 1. Each step widens the portion of the input represented by a group.
 
-## A useful question to explore
-
-**How do pairwise grouping and channel expansion change the receptive field?** The source and visual explorer show the mechanics behind the answer.
+</details>
 
 ## Learning context
 
