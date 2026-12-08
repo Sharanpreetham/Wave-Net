@@ -1,51 +1,41 @@
-Overview
-This repository contains a PyTorch implementation of a character-level language model trained on a dataset of names (names.txt). Unlike standard Multi-Layer Perceptrons (MLPs) that flatten the entire context window at once, this model adopts a WaveNet-style hierarchical architecture. It progressively fuses pairs of adjacent character representations across multiple layers, allowing the network to build complex features over a context window of 8 characters.
-All core neural network components—including Linear layers, Batch Normalization, and Embeddings—are implemented from scratch to provide a deep understanding of the underlying math and mechanics.
+# Hierarchical Context
 
-Key Features
-Custom Neural Network API: Implements standard PyTorch-like modules from scratch, including Linear, BatchNorm1d, Tanh, Embedding, and a Sequential container.
+![Hierarchical Context — Eight characters. Three stages of context.](docs/banner.svg)
 
-Hierarchical Flattening (FlattenCons): Instead of squashing the entire context embedding at once, this custom module fuses consecutive elements progressively (e.g., 8 tokens -> 4 pairs -> 2 pairs -> 1) to simulate dilated causal convolutions.
+A WaveNet-inspired character model that progressively combines adjacent context representations. Custom PyTorch-style layers make the tensor shapes and normalization behavior explicit.
 
-Character-Level Tokenization: Builds a string-to-integer (sti) and integer-to-string (its) vocabulary dynamically from the dataset.
+**[Explore the visual demo](docs/index.html)** · **[Read the notebook](WaveNet.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
 
-Mini-Batch Training: Features a custom training loop with a 200,000-step iteration, tracking cross-entropy loss, and utilizing learning rate decay for stabilization.
+The browser explorer runs locally: download this repository, then open `docs/index.html`. GitHub displays HTML source rather than executing it. The explorer is an educational companion; its toy examples are labelled separately from notebook results.
 
-Inference/Sampling: Uses torch.multinomial to sample from the softmax probability distribution, generating highly realistic but entirely novel names character by character.
+## What is implemented
 
-Model Architecture
-The model processes an 8-character context window with the following pipeline:
+Eight characters become four pairs, then two groups, then one context vector. The implementation uses 24-dimensional embeddings, 128-unit hidden layers, custom `FlattenCons`, BatchNorm and tanh, with 76,579 parameters.
 
-Embedding Layer: Maps 27 vocabulary characters (26 letters + 1 padding/end token) into a 24-dimensional space.
+## Run it
 
-Hidden Block 1: Flattens adjacent pairs (reducing sequence to 4) -> Linear Layer (128 neurons) -> BatchNorm -> Tanh activation.
+Use Python 3.12 in a virtual environment. From this repository's root:
 
-Hidden Block 2: Flattens adjacent pairs (reducing sequence to 2) -> Linear Layer (128 neurons) -> BatchNorm -> Tanh activation.
+```shell
+python -m pip install -r requirements.txt
+python prepare_data.py
+python -m jupyterlab WaveNet.ipynb
+```
 
-Hidden Block 3: Flattens adjacent pairs (reducing sequence to 1) -> Linear Layer (128 neurons) -> BatchNorm -> Tanh activation.
+The dataset is downloaded only by the explicit setup command. It is not bundled in this repository.
 
-Output Layer: Maps the final 128-dimensional hidden state to 27 logits representing the vocabulary size.
+## Evidence and limits
 
-Total tunable parameters: ~76,579
+Saved notebook output reports training cross-entropy 1.7667 and validation cross-entropy 1.9927, using an 80/10/10 word split. These are historical notebook values, not a newly reproduced full training run; no test-set score is reported.
 
-Dataset
-The model is trained on a provided names.txt file, split into three datasets to ensure robust evaluation:
+This is a hierarchical character model inspired by WaveNet, not the original audio WaveNet. Training uses 200,001 updates. A larger context does not by itself establish better performance without matched experiments.
 
-Training Set: 80%
 
-Validation Set: 10%
 
-Test Set: 10%
+## A useful question to explore
 
-Sample Output
-After training, the model generates novel names that mimic the phonetic structure of the training data. Examples include:
+**How do pairwise grouping and channel expansion change the receptive field?** The source and visual explorer show the mechanics behind the answer.
 
-fergi.
+## Learning context
 
-aliana.
-
-graylynn.
-
-giuliana.
-
-elinorrose.
+This is a learning implementation in the progression covered by Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) and [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html). The repository demonstrates implementation practice and investigation; it is not presented as a novel architecture. External datasets and dependencies retain their own terms.
